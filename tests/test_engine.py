@@ -99,3 +99,33 @@ async def test_a_tenant_file_cannot_set_the_token(
     assert "a secret" in engine.errors["mine"][1]
     assert TOKEN not in engine.errors["mine"][1]
     engine.close()
+
+
+async def test_a_tenant_gets_each_listing_with_its_buttons(
+    ntfy: FakeNtfy, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    install_demo_providers(monkeypatch)
+    config = base()
+    config["notification"]["ntfy"]["ntfy_actions"] = [
+        {"action": "view", "label": "Open", "url": "{url}"}
+    ]
+    source = MemorySource(config)
+    source.set("alice", tenant(TOPIC))
+    engine = Engine(source, EngineOptions(**FAST), store=MemoryStore())
+    engine.open()
+    assert engine.errors == {}
+    stock(engine)
+    await engine.start()
+    await engine.drain()
+
+    records = {r.id: r.stage for r in iter_evaluations(engine.tenants["alice"].store)}
+    assert records == {"1": NOTIFIED}
+    (post,) = ntfy.posts
+    assert post["headers"] == {"Authorization": f"Bearer {TOKEN}"}
+    body = post["json"]
+    assert body["topic"] == TOPIC and body["title"] == "Trek road bike"
+    assert body["actions"] == [
+        {"action": "view", "label": "Open", "url": "https://demo.example/item/1"}
+    ]
+    assert body["attach"] == "https://demo.example/1.jpg" and "Good." in body["message"]
+    await engine.stop()

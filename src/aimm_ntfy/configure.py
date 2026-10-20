@@ -180,5 +180,9 @@ def playbook(kind: str) -> str:
         "app. Do not invent one: get a hard-to-guess name from ntfy.suggest_topic (the topic "
         "is the only protection on a public server), and tell the user to subscribe to it.\n"
         "- ntfy.check_server checks the server, the token and the topic without publishing; "
-        "offer ntfy.send_test once the user has subscribed."
+        "offer ntfy.send_test once the user has subscribed.\n"
+        "- On a phone, ntfy_per_listing = true sends each listing as a notification of its own, "
+        "with its photo, opening the listing when tapped. ntfy_actions adds up to three "
+        "buttons to each (and turns ntfy_per_listing on); suggest them only when the user asks "
+        "for buttons, e.g. one that hands the listing ({url}) to a script of theirs."
     )

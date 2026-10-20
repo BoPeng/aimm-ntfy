@@ -98,7 +98,13 @@ def test_guidance() -> None:
     assert 'type = "ntfy"' in starter
     guide = NtfyNotificationConfig.option_help()
     assert guide["ntfy_token"]["secret"] is True
-    assert set(guide) == {"ntfy_server", "ntfy_token", "ntfy_topic"}
+    assert set(guide) == {
+        "ntfy_server",
+        "ntfy_token",
+        "ntfy_topic",
+        "ntfy_per_listing",
+        "ntfy_actions",
+    }
 
 
 # ------------------------------------------------------------------------------ messages

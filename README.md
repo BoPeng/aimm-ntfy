@@ -47,9 +47,36 @@ to publish to another topic.
 | `ntfy_token` | `[notification.*]` | An access token, for a topic that needs a login (secret: use `${VAR}`). |
 | `ntfy_topic` | `[user]` | The topic: up to 64 letters, digits, `-` and `_`. |
 | `message_format` | either | `markdown` (default) or `plain_text`. Set `plain_text` if your ntfy app shows the Markdown marks instead of formatting them. |
+| `ntfy_per_listing` | `[notification.*]` | `true` for one notification per listing, with its photo; tapping it opens the listing. |
+| `ntfy_actions` | `[notification.*]` | Up to three [action buttons](https://docs.ntfy.sh/publish/#action-buttons) on each listing's notification (turns on `ntfy_per_listing`). |
 
 Every option aimm's channels share works too: `with_description`, `max_retries`,
 `retry_delay`, `rate_limit_enabled`, and `digest_at` for a daily digest.
+
+`ntfy_token` is sent only to an `https://` server (or to `localhost`): a token over plain
+`http://` would travel unencrypted.
+
+### One notification per listing, with buttons
+
+With `ntfy_per_listing = true`, each listing is a notification of its own: titled with the
+listing (with "Price drop:", "Updated:" or "Another look:" when that applies), with its photo
+attached, its price and location, the AI's rating, the seller's status and the description
+(`with_description` applies), and opening the listing when tapped.
+
+`ntfy_actions` adds buttons to these notifications, written as ntfy actions in TOML tables.
+`{url}` (the listing's link), `{id}`, `{title}`, `{price}` and `{location}` in their values are
+replaced by the listing's; other braces are kept, so a JSON `body` needs no escaping. `view` and
+`http` actions need a `url`, `copy` a `value`. For example, a button that opens the listing and
+one that posts it to another topic, for a script of yours to act on:
+
+```toml
+[notification.ntfy]
+type = "ntfy"
+ntfy_actions = [
+  { action = "view", label = "Open", url = "{url}" },
+  { action = "http", label = "Ask seller", url = "https://ntfy.sh/my-commands", body = '{"cmd": "ask", "url": "{url}"}' },
+]
+```
 
 ## In aimm's configure chat
 
@@ -61,10 +88,12 @@ message once you agree.
 ## What you receive
 
 - One notification for each batch of listings, titled e.g. "Found 2 new bikes from facebook".
-  Tapping it opens the first listing, and the first listing's photo is attached.
+  Tapping it opens the first listing, and the first listing's photo is attached. With
+  `ntfy_per_listing` (or `ntfy_actions`), one notification for each listing instead.
 - ntfy takes at most 4096 bytes a message: a longer one is sent in parts ("(1/2)", "(2/2)"),
   each with as many whole listings as fit.
 - The daily digest (with `digest_at = "08:00"`) is aimm's short digest.
 
-If the server refuses a message (a wrong token, a topic you may not write to, or the server's
-rate limit), aimm logs the server's error; it never logs the token.
+If the server refuses a message (a wrong token, a topic you may not write to, an invalid
+action, or the server's rate limit), aimm tries it again (`max_retries`), then reports it
+failed with the server's error; it never logs the token.
