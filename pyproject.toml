@@ -25,11 +25,19 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [dependency-groups]
-dev = ["pytest>=8", "pytest-asyncio>=1.1.0", "mypy>=1.10", "types-requests"]
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=1.1.0",
+  "mypy>=1.10",
+  "types-requests",
+  # the configure chat, for the test of the tools this plugin adds to it
+  "aimm-configure",
+]
 
 [tool.uv.sources]
 # develop against the core in the sibling checkout
 ai-marketplace-monitor = { path = "../aimm", editable = true }
+aimm-configure = { path = "../aimm-configure", editable = true }
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

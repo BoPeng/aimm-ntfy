@@ -151,6 +151,22 @@ class NtfyNotificationConfig(PushNotificationConfig):
             },
         }
 
+    @classmethod
+    def configure_tools(
+        cls: Type["NtfyNotificationConfig"], provider: str
+    ) -> List[Dict[str, Any]]:
+        """The tools of aimm's configure chat: suggest a topic, check the server, send a test."""
+        from .configure import tools
+
+        return tools(provider)
+
+    @classmethod
+    def playbook(cls: Type["NtfyNotificationConfig"], kind: str) -> str:
+        """What the configure chat's playbook says about setting up ntfy."""
+        from .configure import playbook
+
+        return playbook(kind)
+
     def send_message(
         self: "NtfyNotificationConfig",
         title: str,

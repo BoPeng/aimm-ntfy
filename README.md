@@ -51,6 +51,13 @@ to publish to another topic.
 Every option aimm's channels share works too: `with_description`, `max_retries`,
 `retry_delay`, `rate_limit_enabled`, and `digest_at` for a daily digest.
 
+## In aimm's configure chat
+
+With [aimm-configure](https://github.com/BoPeng/aimm-configure) installed, the chat suggests a
+hard-to-guess topic with `ntfy.suggest_topic`, checks the server, the token and the topic
+without publishing anything with `ntfy.check_server`, and `ntfy.send_test` publishes a test
+message once you agree.
+
 ## What you receive
 
 - One notification for each batch of listings, titled e.g. "Found 2 new bikes from facebook".
