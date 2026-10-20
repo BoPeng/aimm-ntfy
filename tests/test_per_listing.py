@@ -151,25 +151,39 @@ def test_markdown_follows_message_format(ntfy: FakeNtfy) -> None:
     assert [m["markdown"] for m in ntfy.messages] == [True, False]
 
 
-def test_a_refused_message_is_retried_then_fails(
+def test_a_refused_message_fails_without_a_retry(
     ntfy: FakeNtfy, caplog: pytest.LogCaptureFixture
 ) -> None:
+    # ntfy refuses a bad request (4xx): sending it again would fail again
     refused = FakeResponse(400, {"error": "invalid action", "code": 40018})
-    ntfy.responses = [refused] * 4
+    ntfy.responses = [refused] * 2
     logger = logging.getLogger("test")
     with caplog.at_level(logging.DEBUG):
         assert not notify(channel(ntfy_per_listing=True, max_retries=2), [bike()], logger=logger)
-        assert len(ntfy.posts) == 2
+        assert len(ntfy.posts) == 1
         # in one message (by status) the same
         assert not notify(channel(max_retries=2, ntfy_token=TOKEN), [bike()], logger=logger)
-        assert len(ntfy.posts) == 4
+        assert len(ntfy.posts) == 2
     # what ntfy refused is logged, never the token
-    assert "400: invalid action" in caplog.text and "Max retries reached" in caplog.text
+    assert "invalid action" in caplog.text and "refused the message (400)" in caplog.text
     assert TOKEN not in caplog.text
     # a later listing is not sent once one fails
     ntfy.responses = [refused]
     assert not notify(channel(ntfy_per_listing=True), [bike("1"), bike("2")])
-    assert len(ntfy.posts) == 5
+    assert len(ntfy.posts) == 3
+
+
+def test_a_server_error_is_retried_then_fails(
+    ntfy: FakeNtfy, caplog: pytest.LogCaptureFixture
+) -> None:
+    ntfy.responses = [FakeResponse(503, {"error": "unavailable", "code": 50301})] * 2
+    with caplog.at_level(logging.DEBUG):
+        assert not notify(
+            channel(ntfy_per_listing=True, max_retries=2, retry_delay=0),
+            [bike()],
+            logger=logging.getLogger("test"),
+        )
+    assert len(ntfy.posts) == 2 and "Max retries reached" in caplog.text
 
 
 def test_the_digest_is_one_message_in_per_listing_mode(ntfy: FakeNtfy) -> None:
