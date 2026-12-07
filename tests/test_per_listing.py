@@ -7,10 +7,10 @@ import logging
 from typing import Any, List
 
 import pytest
-from ai_marketplace_monitor.ai import AIResponse
-from ai_marketplace_monitor.listing import Listing
-from ai_marketplace_monitor.notification import NotificationStatus
-from ai_marketplace_monitor.testing import demo_listing
+from aimm_core.ai import AIResponse
+from aimm_core.listing import Listing
+from aimm_core.notification import NotificationStatus
+from aimm_core.testing import demo_listing
 
 from aimm_ntfy import NtfyNotificationConfig
 from aimm_ntfy.channel import fill_placeholders
@@ -193,7 +193,7 @@ def test_the_digest_is_one_message_in_per_listing_mode(ntfy: FakeNtfy) -> None:
     assert config.send_message_with_retry("Daily digest", "a\n\nb")
     (message,) = ntfy.messages
     assert "actions" not in message and message["message"].endswith(
-        "Sent by https://github.com/BoPeng/ai-marketplace-monitor"
+        "Sent by https://github.com/BoPeng/aimm-core"
     )
 
 

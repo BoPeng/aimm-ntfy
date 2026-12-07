@@ -157,7 +157,7 @@ async def test_the_configure_chat_runs_the_tools(
     assert result["healthy"] is True and result["topic"] == TOPIC
 
     assert (await tools.call("ntfy.send_test", {}))["sent"] is True
-    assert (await configure.ConfigTools(path).call("ntfy.send_test", {}))["declined"]
+    assert (await configure.ConfigTools(path).call("ntfy.send_test", {}))["confirm_required"]
     assert len(ntfy.posts) == 1
 
     guide = tools.guide("notification")

@@ -7,19 +7,19 @@ from typing import Any, ClassVar, Dict, List, Mapping, Type
 from urllib.parse import urlsplit
 
 import requests  # type: ignore
-from ai_marketplace_monitor.ai import AIResponse
-from ai_marketplace_monitor.listing import Listing
-from ai_marketplace_monitor.notification import (
+from aimm_core.ai import AIResponse
+from aimm_core.listing import Listing
+from aimm_core.notification import (
     CHANNEL,
     RECIPIENT,
     NotificationStatus,
     PushNotificationConfig,
     notification_field,
 )
-from ai_marketplace_monitor.seller import seller_status
+from aimm_core.seller import seller_status
 
 DEFAULT_SERVER = "https://ntfy.sh"
-PROJECT_URL = "https://github.com/BoPeng/ai-marketplace-monitor"
+PROJECT_URL = "https://github.com/BoPeng/aimm-core"
 # ntfy turns a longer message (in bytes) into an attached file
 MAX_MESSAGE_BYTES = 4096
 # the topic names ntfy accepts
