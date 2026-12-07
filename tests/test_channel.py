@@ -6,13 +6,13 @@ import logging
 from typing import Any, List
 
 import pytest
-from ai_marketplace_monitor.ai import AIResponse
-from ai_marketplace_monitor.channels import notification_section, supported_channels
-from ai_marketplace_monitor.digest import Digest, DigestListing, ItemDigest
-from ai_marketplace_monitor.listing import Listing
-from ai_marketplace_monitor.notification import NotificationStatus
-from ai_marketplace_monitor.testing import demo_listing
-from ai_marketplace_monitor.utils import is_sensitive_key
+from aimm_core.ai import AIResponse
+from aimm_core.channels import notification_section, supported_channels
+from aimm_core.digest import Digest, DigestListing, ItemDigest
+from aimm_core.listing import Listing
+from aimm_core.notification import NotificationStatus
+from aimm_core.testing import demo_listing
+from aimm_core.utils import is_sensitive_key
 
 from aimm_ntfy import NtfyError, NtfyNotificationConfig
 from aimm_ntfy.channel import MAX_MESSAGE_BYTES, split_message
@@ -124,7 +124,7 @@ def test_a_markdown_message(ntfy: FakeNtfy) -> None:
     assert body["markdown"] is True
     assert "[**Trek road bike**](https://demo.example/item/1)" in body["message"]
     assert "**AI**: A good deal." in body["message"]
-    assert body["message"].endswith("Sent by https://github.com/BoPeng/ai-marketplace-monitor")
+    assert body["message"].endswith("Sent by https://github.com/BoPeng/aimm-core")
     # the first listing: tapping opens it, its photo is attached
     assert body["click"] == "https://demo.example/item/1"
     assert body["attach"] == PHOTO

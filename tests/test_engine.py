@@ -9,10 +9,10 @@ from __future__ import annotations
 from typing import Any, Dict
 
 import pytest
-from ai_marketplace_monitor.engine import Engine, EngineOptions, MemorySource
-from ai_marketplace_monitor.evaluations import NOTIFIED, iter_evaluations
-from ai_marketplace_monitor.seller import Seller
-from ai_marketplace_monitor.testing import (
+from aimm_core.engine import Engine, EngineOptions, MemorySource
+from aimm_core.evaluations import NOTIFIED, iter_evaluations
+from aimm_core.seller import Seller
+from aimm_core.testing import (
     DemoMarketplace,
     MemoryStore,
     demo_listing,
