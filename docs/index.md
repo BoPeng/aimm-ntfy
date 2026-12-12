@@ -15,4 +15,4 @@ pip install aimm-ntfy
 
 ## What it provides
 
-- [Notification channel](notification.md): how to set it up and its options
+- [Notification channel](notification.md): get alerts through ntfy: setting up ntfy, the configuration options, and what you receive
